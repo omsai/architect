@@ -11,6 +11,25 @@ all the rooms of the floor plan are built, and the player with the highest
 number of rooms wins; the number of rooms must be odd so that ties are not
 possible; if there are 7 rooms, the first player to build 4 rooms wins.
 
+The design goals are to:
+
+1) Ensure the game always winnable: by shuffling the deck millions of times.
+2) Balance fairness: player1 and player2 should win as equally as possible.
+3) Maximize fun by:
+   a) Minimizing the number of times each player has to draw (which makes the
+      game run longer).
+   b) Optimizing the number of calculations possible to play a turn to around 6
+      (so that there is some calculation, but it's not tedious for the player).
+   c) Having combinatorial entropy from the modifier cards and otherwise low
+      cards (so that the probability of winning changes dramatically from a
+      card draw) and a strategy of holding onto certain cards pays out.
+
+Modifiers that are unlocked are addition and subtraction.  Upon building their
+first room, the player unlocks addition; the first time addition is unlocked in
+the game, the other player draws an extra card.  Then upon building their
+second room, the player gets subtraction; the first time subtraction is
+unlocked in the game, the other player draws an extra card.
+
 """
 
 import itertools as it
