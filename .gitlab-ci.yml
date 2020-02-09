@@ -1,0 +1,8 @@
+image: python
+
+test:
+  stage: test
+  coverage: '/TOTAL[ ]+\d+[ ]+\d+[ ]+(\d+)%/'
+  script:
+    - python3 -m pip install --user --upgrade tox
+    - tox
