@@ -69,7 +69,7 @@ class Cards():
 
 def is_valid_areas(areas):
     n = areas.size
-    for i in range(1, np.floor(n / 2)):
+    for i in range(1, int(np.floor(n / 2))):
         draw = [np.array(draw) for draw in it.combinations(areas, i)]
         complement = [np.setdiff1d(areas, combn) for combn in draw]
         draw_sums = np.sum(np.array(draw), axis=1)
