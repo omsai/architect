@@ -3,11 +3,11 @@
 The Architect game is a 1v1 competitive game, where the 2 players each hold up
 to 4 numbers cards and have a common floor plan of rooms with known areas.  The
 goal for a player is to spend 2 or more cards at a time to obtain an exact area
-solution for a room, until all of the rooms are bought.  At first, players must
+solution for a room, until all of the rooms are built.  At first, players must
 multiply the numbers on any 2 of their cards together to get the area of a
 room.  As the game progresses they have additional modifiers to add or subtract
 one card from another before multiplying with a third card.  A round ends when
-all the rooms of the floor plan are bought, and the player with the highest
+all the rooms of the floor plan are built, and the player with the highest
 number of rooms wins; the number of rooms must be odd so that ties are not
 possible.
 
