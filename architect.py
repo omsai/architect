@@ -13,6 +13,7 @@ total room area wins; the room sizes are set such that ties are not possible.
 """
 
 import itertools as it
+from collections import Counter
 
 import numpy as np
 
@@ -79,9 +80,29 @@ def is_valid_areas(areas):
     return True
 
 
+def is_achievable_areas(areas, products_unique):
+    not_achievable = np.setdiff1d(areas, products_unique, assume_unique=True)
+    # import pdb; pdb.set_trace()
+    return not_achievable.size == 0
+
+
+def prod_unique(arr, choose=2):
+    pairs = it.combinations(arr, choose)
+    products = np.array([a * b for a, b in pairs])
+    return np.unique(products)
+
+
+def prob_achievable_areas(areas, cards):
+    """Ignore discarding cards for now."""
+    pairs = it.combinations(cards, 2)
+    products = np.array([a * b for a, b in pairs])
+    counts = Counter(products)
+    counts_areas = np.array([counts[area] for area in areas])
+    return counts_areas / products.size
+
+
 class FloorPlan():
-    def __init__(self):
-        max_area = 200
+    def __init__(self, max_area=200):
         # To guarantee there are no ties for sums of rooms, we need to generate
         # a set of subset distinct sum integers.  A nice side effect is that
         # the numbers will usually be even because they are based on powers of
