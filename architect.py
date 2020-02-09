@@ -102,7 +102,6 @@ def is_valid_areas(areas):
 
 def is_achievable_areas(areas, products_unique):
     not_achievable = np.setdiff1d(areas, products_unique, assume_unique=True)
-    # import pdb; pdb.set_trace()
     return not_achievable.size == 0
 
 
