@@ -9,7 +9,7 @@ room.  As the game progresses they have additional modifiers to add or subtract
 one card from another before multiplying with a third card.  A round ends when
 all the rooms of the floor plan are built, and the player with the highest
 number of rooms wins; the number of rooms must be odd so that ties are not
-possible.
+possible; if there are 7 rooms, the first player to build 4 rooms wins.
 
 """
 
