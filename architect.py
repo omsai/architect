@@ -8,7 +8,8 @@ multiply the numbers on any 2 of their cards together to get the area of a
 room.  As the game progresses they have additional modifiers to add or subtract
 one card from another before multiplying with a third card.  A round ends when
 all the rooms of the floor plan are bought, and the player with the highest
-total room area wins; the room sizes are set such that ties are not possible.
+number of rooms wins; the number of rooms must be odd so that ties are not
+possible.
 
 """
 
