@@ -1,7 +1,5 @@
 """Test the architect game."""
 
-import itertools as it
-
 import numpy as np
 
 from architect import (
@@ -34,8 +32,6 @@ def test_is_achievable_areas():
 def test_prob_achievable_areas():
     areas = np.array([4, 6, 9])
     cards = np.array([2, 2, 3, 3])
-    # combn = np.array(list(it.combinations(cards, 2)))
-    # products = np.prod(combn, axis=1)
     expected = np.array([1/6, 2/3, 1/6])
     result = prob_achievable_areas(areas, cards)
     assert np.all(expected == result)
