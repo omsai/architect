@@ -18,21 +18,21 @@ import numpy as np
 
 
 def is_valid_cards(cards, min_num, max_num):
-    return min_num < np.min(cards) <= np.max(cards) < max_num
+    return min_num <= np.min(cards) <= np.max(cards) <= max_num
 
 
 class Cards():
     """Integer number cards distributed among the deck, player1 and player2."""
-    def __init__(self, seed=123, size=30):
+    def __init__(self, seed=123):
         min_num = 1
         max_num = 10
-        mean = int(np.floor((max_num + min_num) / 2))
+        n_repeats = 4
+        cards = np.repeat(np.arange(min_num, max_num + 1), n_repeats)
+        assert is_valid_cards(cards, min_num, max_num)
+        self.cards = cards
+        self.deck = self.cards.copy()
         np.random.seed(seed)
-        cards = np.random.poisson(mean, size) + min_num
-        assert is_valid_cards(cards)
-        self.cards = np.sort(cards)
-        np.random.seed(seed)
-        self.deck = np.random.shuffle(self.cards)
+        np.random.shuffle(self.deck)
         # Draw cards from the deck and distribute among the 2 players.
         self.player1 = self.deck[:2]
         assert self.player1.size == 2
