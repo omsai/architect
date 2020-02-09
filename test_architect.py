@@ -12,7 +12,7 @@ def test_cards_initializes():
 
 
 def test_floor_plan_initializes():
-    plan = FloorPlan()
+    plan = FloorPlan(Cards())
     assert plan
 
 

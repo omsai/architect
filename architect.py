@@ -88,18 +88,6 @@ class Cards():
             raise ValueError('Player choice must be 1 or 2!')
 
 
-def is_valid_areas(areas):
-    n = areas.size
-    for i in range(1, int(np.floor(n / 2))):
-        draw = [np.array(draw) for draw in it.combinations(areas, i)]
-        complement = [np.setdiff1d(areas, combn) for combn in draw]
-        draw_sums = np.sum(np.array(draw), axis=1)
-        complement_sums = np.sum(np.array(complement), axis=1)
-        if not np.all(draw_sums != complement_sums):
-            return False
-    return True
-
-
 def is_achievable_areas(areas, products_unique):
     not_achievable = np.setdiff1d(areas, products_unique, assume_unique=True)
     return not_achievable.size == 0
@@ -121,13 +109,10 @@ def prob_achievable_areas(areas, cards):
 
 
 class FloorPlan():
-    def __init__(self, max_area=200):
-        # To guarantee there are no ties for sums of rooms, we need to generate
-        # a set of subset distinct sum integers.  A nice side effect is that
-        # the numbers will usually be even because they are based on powers of
-        # 2: https://stackoverflow.com/a/26103193
-        p = int(np.floor(np.log2(max_area)))
-        n_rooms = p - 1
-        self.areas = np.array([2**i + 2**(p - 1) for i in range(1, p - 1)])
-        assert is_valid_areas(self.areas)
+    """Areas should not be achievable from a single card alone; no 1-10."""
+    def __init__(self, cards, n_rooms=7):
+        areas = np.array([12, 20, 21, 25, 49, 50, 70])
+        assert areas.size == n_rooms
+        assert is_achievable_areas(np.unique(areas), prod_unique(cards.cards))
+        self.areas = areas
         self.owner = np.zeros(n_rooms)
