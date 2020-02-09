@@ -4,6 +4,7 @@ import numpy as np
 
 from architect import (
     Cards, FloorPlan, is_achievable_areas, prob_achievable_areas, prod_unique)
+# pylint: disable=missing-function-docstring
 
 
 def test_cards_initializes():

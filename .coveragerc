@@ -1,0 +1,7 @@
+[run]
+omit =
+     .eggs/*
+     .tox/*
+
+[report]
+show_missing = True

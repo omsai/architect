@@ -39,6 +39,7 @@ import numpy as np
 
 
 def is_valid_cards(cards, min_num, max_num):
+    """Verify that cards are within limits."""
     return min_num <= np.min(cards) <= np.max(cards) <= max_num
 
 
@@ -63,6 +64,7 @@ class Cards():
         assert self.is_valid_distrib()
 
     def is_valid_distrib(self):
+        """Verify that cards are distributed among the deck and players."""
         if self.cards.size != (
                 self.deck.size + self.player1.size + self.player2.size):
             return False
@@ -72,6 +74,7 @@ class Cards():
         return True
 
     def draw(self, player):
+        """Draw a single card for a player."""
         if self.deck.size == 0:
             raise ValueError('Empty deck!  Cannot draw cards!')
         if player == 1:
@@ -89,11 +92,13 @@ class Cards():
 
 
 def is_achievable_areas(areas, products_unique):
+    """Verify all areas are contained within possible products."""
     not_achievable = np.setdiff1d(areas, products_unique, assume_unique=True)
     return not_achievable.size == 0
 
 
 def prod_unique(arr, choose=2):
+    """Choose 2 cards, take their product, and return unique list."""
     pairs = it.combinations(arr, choose)
     products = np.array([a * b for a, b in pairs])
     return np.unique(products)
@@ -116,3 +121,19 @@ class FloorPlan():
         assert is_achievable_areas(np.unique(areas), prod_unique(cards.cards))
         self.areas = areas
         self.owner = np.zeros(n_rooms)
+
+    def build(self, player, room):
+        """Build a room for a player."""
+        if player != 1 or player != 2:
+            raise ValueError('Player choice must be 1 or 2!')
+        if self.owner[room] != 0:
+            raise ValueError('This room was already built!')
+        if self.is_complete():
+            raise ValueError('Game was already won!')
+        self.owner[room] = player
+
+    def is_complete(self):
+        """Check whether more rooms can be built."""
+        majority = np.ceil(self.areas.size / 2)
+        counts = Counter(self.owner)
+        return counts[1] >= majority or counts[2] >= majority
