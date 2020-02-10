@@ -117,7 +117,7 @@ class Game():
         while num:
             num -= 1
             if self.deck.size == 0:
-                raise ValueError('Empty deck!  Cannot draw cards!')
+                raise BufferError('Empty deck!  Cannot draw cards!')
             card = self.deck[0]
             self.player.draw(card)
             self.deck = self.deck[1:]

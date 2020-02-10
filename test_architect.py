@@ -45,6 +45,13 @@ def test_game_initializes():
     assert game
 
 
+def test_game_draw_from_empty_deck_raises_error():
+    game = Game()
+    game.deck = np.array([])
+    with pytest.raises(BufferError, match='deck'):
+        game.draw()
+
+
 def test_is_achievable_areas():
     areas = np.array([4, 6, 9])
     cards = np.array([2, 2, 3, 3])
