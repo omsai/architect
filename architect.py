@@ -66,8 +66,8 @@ class Player():                 # pylint: disable=too-few-public-methods
         """Draw card(s) from the deck."""
         must_discard = False
         if self.hand.size > Player.MAX_HAND:
-            raise ValueError(('Player already has more cards than '
-                              'max hand size!  Cannot draw!'))
+            raise BufferError(('Player already has more cards than '
+                               'max hand size!  Cannot draw!'))
         if self.hand.size + cards.size >= Player.MAX_HAND:
             must_discard = True
         self.hand = np.append(self.hand, cards)

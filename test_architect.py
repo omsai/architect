@@ -1,6 +1,7 @@
 """Test the architect game."""
 
 import numpy as np
+import pytest
 
 from architect import (
     FloorPlan, Game, Player, create_deck, is_achievable_areas,
@@ -16,6 +17,13 @@ def test_floor_plan_initializes():
 def test_player_initializes():
     player = Player(lambda: None)
     assert player
+
+
+def test_player_draw_exceeding_hand_limit_raises_error():
+    player = Player(lambda: None)
+    player.hand = np.arange(1, Player.MAX_HAND + 2)
+    with pytest.raises(BufferError, match='hand'):
+        player.draw(np.array([Player.MAX_HAND + 2]))
 
 
 def test_game_initializes():
