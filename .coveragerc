@@ -1,7 +1,9 @@
 [run]
 omit =
+     *.local/*
      .eggs/*
      .tox/*
+     /usr/*
 
 [report]
 show_missing = True
