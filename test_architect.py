@@ -4,13 +4,13 @@ import numpy as np
 import pytest
 
 from architect import (
-    DTYPE, FloorPlan, Game, Player, create_deck, discard_from_beginning,
+    DTYPE, Game, Player, Rooms, create_deck, discard_from_beginning,
     is_achievable_areas, prob_achievable_areas, prod_unique)
 # pylint: disable=missing-function-docstring
 
 
-def test_floor_plan_initializes():
-    plan = FloorPlan(create_deck())
+def test_rooms_initializes():
+    plan = Rooms(create_deck())
     assert plan
 
 

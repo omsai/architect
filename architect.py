@@ -88,7 +88,7 @@ class Game():
     def __init__(self, seed=123, n_rooms=7):
         self.deck = create_deck(seed=seed)
         self.deck_orig = self.deck.copy()
-        self.rooms = FloorPlan(self.deck, n_rooms=n_rooms)
+        self.rooms = Rooms(self.deck, n_rooms=n_rooms)
         self.players = [
             Player(discard_from_beginning),
             Player(discard_from_beginning),
@@ -145,7 +145,7 @@ def prob_achievable_areas(areas, cards):
     return counts_areas / products.size
 
 
-class FloorPlan():
+class Rooms():
     """Areas should not be achievable from a single card alone; no 1-10."""
     def __init__(self, cards, n_rooms=7):
         areas = np.array([12, 20, 21, 25, 49, 50, 70])
