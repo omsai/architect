@@ -38,11 +38,6 @@ from collections import Counter
 import numpy as np
 
 
-def is_valid_cards(cards, min_num, max_num):
-    """Verify that cards are within limits."""
-    return min_num <= np.min(cards) <= np.max(cards) <= max_num
-
-
 class Cards():
     """Integer number cards distributed among the deck, player1 and player2."""
     def __init__(self, seed=123):
@@ -50,7 +45,6 @@ class Cards():
         max_num = 10
         n_repeats = 4
         cards = np.repeat(np.arange(min_num, max_num + 1), n_repeats)
-        assert is_valid_cards(cards, min_num, max_num)
         self.cards = cards
         self.deck = self.cards.copy()
         np.random.seed(seed)
