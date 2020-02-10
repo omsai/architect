@@ -34,6 +34,12 @@ def test_player_draw_discards_from_hand():
     assert player.hand.size == Player.MAX_HAND
 
 
+def test_discard_from_beginning():
+    hand = np.arange(1, 11)
+    assert np.all(discard_from_beginning(hand, 1) == np.arange(2, 11))
+    assert np.all(discard_from_beginning(hand, 3) == np.arange(4, 11))
+
+
 def test_game_initializes():
     game = Game()
     assert game

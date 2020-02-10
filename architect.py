@@ -80,10 +80,7 @@ class Player():                 # pylint: disable=too-few-public-methods
 
 def discard_from_beginning(hand, num):
     """Discard the first card in the hand."""
-    size_orig = hand.size
-    hand = hand[num:]
-    assert hand.size == size_orig - num
-    return hand
+    return hand[num:]
 
 
 class Game():
