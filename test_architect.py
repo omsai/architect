@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 
 from architect import (
-    FloorPlan, Game, Player, create_deck, discard_from_beginning,
+    DTYPE, FloorPlan, Game, Player, create_deck, discard_from_beginning,
     is_achievable_areas, prob_achievable_areas, prod_unique)
 # pylint: disable=missing-function-docstring
 
@@ -50,6 +50,15 @@ def test_game_draw_from_empty_deck_raises_error():
     game.deck = np.array([])
     with pytest.raises(BufferError, match='deck'):
         game.draw()
+
+
+def test_game_draw_fetches_multiple_cards():
+    game = Game()
+    assert game.player.hand.size
+    game.player.hand = np.array([], dtype=DTYPE)
+    assert not game.player.hand.size
+    game.draw(3)
+    assert game.player.hand.size == 3
 
 
 def test_is_achievable_areas():
