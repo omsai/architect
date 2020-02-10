@@ -3,18 +3,24 @@
 import numpy as np
 
 from architect import (
-    Cards, FloorPlan, is_achievable_areas, prob_achievable_areas, prod_unique)
+    FloorPlan, Game, Player, create_deck, is_achievable_areas,
+    prob_achievable_areas, prod_unique)
 # pylint: disable=missing-function-docstring
 
 
-def test_cards_initializes():
-    cards = Cards()
-    assert cards
-
-
 def test_floor_plan_initializes():
-    plan = FloorPlan(Cards())
+    plan = FloorPlan(create_deck())
     assert plan
+
+
+def test_player_initializes():
+    player = Player(lambda: None)
+    assert player
+
+
+def test_game_initializes():
+    game = Game()
+    assert game
 
 
 def test_is_achievable_areas():

@@ -38,51 +38,88 @@ from collections import Counter
 import numpy as np
 
 
-class Cards():
-    """Integer number cards distributed among the deck, player1 and player2."""
-    def __init__(self, seed=123):
-        min_num = 1
-        max_num = 10
-        n_repeats = 4
-        cards = np.repeat(np.arange(min_num, max_num + 1), n_repeats)
-        self.cards = cards
-        self.deck = self.cards.copy()
+DTYPE = np.uint8
+
+
+def create_deck(seed=123, shuffle=True, min_card=1, max_card=10, n_repeats=4):
+    """Generate a deck of cards."""
+    deck = np.repeat(
+        np.arange(min_card, max_card + 1, dtype=DTYPE),
+        n_repeats)
+    if shuffle:
         np.random.seed(seed)
-        np.random.shuffle(self.deck)
-        # Draw cards from the deck and distribute among the 2 players.
-        self.player1 = self.deck[:2]
-        assert self.player1.size == 2
-        self.player2 = self.deck[2:5]
-        assert self.player2.size == 3
-        self.deck = self.deck[5:]
-        assert self.is_valid_distrib()
+        np.random.shuffle(deck)
+    return deck
 
-    def is_valid_distrib(self):
-        """Verify that cards are distributed among the deck and players."""
-        if self.cards.size != (
-                self.deck.size + self.player1.size + self.player2.size):
-            return False
-        cards = np.hstack((self.player1, self.player2, self.deck))
-        if not np.all(self.cards == np.sort(cards)):
-            return False
-        return True
 
-    def draw(self, player):
-        """Draw a single card for a player."""
-        if self.deck.size == 0:
-            raise ValueError('Empty deck!  Cannot draw cards!')
-        if player == 1:
-            if self.player1.size > 4:
-                raise ValueError('Player 1 already has 4 cards!  Cannot draw!')
-            self.player1 = np.append(self.player1, self.deck[0])
+class Player():                 # pylint: disable=too-few-public-methods
+    """Track resources of a single AI player."""
+    MIN_HAND = 2
+    MAX_HAND = 4
+
+    def __init__(self, discard_hook):
+        self.hand = np.array([], dtype=DTYPE)
+        assert callable(discard_hook)
+        self.discard = discard_hook
+
+    def draw(self, cards):
+        """Draw card(s) from the deck."""
+        must_discard = False
+        if self.hand.size > Player.MAX_HAND:
+            raise ValueError(('Player already has more cards than '
+                              'max hand size!  Cannot draw!'))
+        if self.hand.size + cards.size >= Player.MAX_HAND:
+            must_discard = True
+        self.hand = np.append(self.hand, cards)
+        if must_discard:
+            self.discard(self.hand, cards.size)
+
+
+def discard_from_beginning(hand, num):
+    """Discard the first card in the hand."""
+    size_orig = hand.size
+    hand = hand[num:]
+    assert hand.size == size_orig - num
+
+
+class Game():
+    """Simulate a single game of Architect."""
+    def __init__(self, seed=123, n_rooms=7):
+        self.deck = create_deck(seed=seed)
+        self.deck_orig = self.deck.copy()
+        self.rooms = FloorPlan(self.deck, n_rooms=n_rooms)
+        self.players = [
+            Player(discard_from_beginning),
+            Player(discard_from_beginning),
+        ]
+        assert len(self.players) == 2
+        self.current_player = 0
+        self.turn = 0
+        self._builds_possible = None
+        self.deal()
+
+    @property
+    def player(self):
+        """Get current player."""
+        return self.players[self.current_player]
+
+    def deal(self):
+        """Deal cards to both players."""
+        self.current_player = 0
+        self.draw(2)
+        self.current_player = 1
+        self.draw(3)
+        self.current_player = 0
+
+    def draw(self, num=1):
+        """Draw card(s) from the deck for the current player."""
+        while num:
+            num -= 1
+            if self.deck.size == 0:
+                raise ValueError('Empty deck!  Cannot draw cards!')
+            card = self.deck[0]
+            self.player.draw(card)
             self.deck = self.deck[1:]
-        elif player == 2:
-            if self.player2.size > 4:
-                raise ValueError('Player 2 already has 4 cards!  Cannot draw!')
-            self.player2 = np.append(self.player2, self.deck[0])
-            self.deck = self.deck[1:]
-        else:
-            raise ValueError('Player choice must be 1 or 2!')
 
 
 def is_achievable_areas(areas, products_unique):
@@ -112,7 +149,7 @@ class FloorPlan():
     def __init__(self, cards, n_rooms=7):
         areas = np.array([12, 20, 21, 25, 49, 50, 70])
         assert areas.size == n_rooms
-        assert is_achievable_areas(np.unique(areas), prod_unique(cards.cards))
+        assert is_achievable_areas(np.unique(areas), prod_unique(cards))
         self.areas = areas
         self.owner = np.zeros(n_rooms)
 
