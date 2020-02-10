@@ -2,7 +2,7 @@ image: python
 
 test:
   stage: test
-  only: master
+  only: [master]
   coverage: '/TOTAL[ ]+\d+[ ]+\d+[ ]+(\d+)%/'
   script:
     - python3 -m pip install tox
