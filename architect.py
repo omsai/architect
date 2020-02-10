@@ -64,15 +64,18 @@ class Player():                 # pylint: disable=too-few-public-methods
 
     def draw(self, cards):
         """Draw card(s) from the deck."""
-        must_discard = False
         if self.hand.size > Player.MAX_HAND:
             raise BufferError(('Player already has more cards than '
                                'max hand size!  Cannot draw!'))
-        if self.hand.size + cards.size >= Player.MAX_HAND:
+        size_overfull_maybe = self.hand.size + cards.size
+        num_discards = cards.size
+        must_discard = False
+        if size_overfull_maybe > Player.MAX_HAND:
             must_discard = True
+            num_discards = size_overfull_maybe - Player.MAX_HAND
         self.hand = np.append(self.hand, cards)
         if must_discard:
-            self.discard(self.hand, cards.size)
+            self.hand = self.discard(self.hand, num_discards)
 
 
 def discard_from_beginning(hand, num):
@@ -80,6 +83,7 @@ def discard_from_beginning(hand, num):
     size_orig = hand.size
     hand = hand[num:]
     assert hand.size == size_orig - num
+    return hand
 
 
 class Game():

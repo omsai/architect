@@ -4,8 +4,8 @@ import numpy as np
 import pytest
 
 from architect import (
-    FloorPlan, Game, Player, create_deck, is_achievable_areas,
-    prob_achievable_areas, prod_unique)
+    FloorPlan, Game, Player, create_deck, discard_from_beginning,
+    is_achievable_areas, prob_achievable_areas, prod_unique)
 # pylint: disable=missing-function-docstring
 
 
@@ -24,6 +24,14 @@ def test_player_draw_exceeding_hand_limit_raises_error():
     player.hand = np.arange(1, Player.MAX_HAND + 2)
     with pytest.raises(BufferError, match='hand'):
         player.draw(np.array([Player.MAX_HAND + 2]))
+
+
+def test_player_draw_discards_from_hand():
+    player = Player(discard_from_beginning)
+    player.hand = np.arange(1, Player.MAX_HAND + 1)
+    assert player.hand.size == Player.MAX_HAND
+    player.draw(np.array([Player.MAX_HAND + 1]))
+    assert player.hand.size == Player.MAX_HAND
 
 
 def test_game_initializes():
