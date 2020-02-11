@@ -110,6 +110,16 @@ def test_game_execute_turn_builds_room_when_possible():
     assert np.all(expected == game.room_owner)
 
 
+def test_game_score():
+    game = Game()
+    game.room_owner = np.array([1, 2, 2, 0, 1, 1, 2])
+    assert game.score == [3, 3]
+    game.room_owner = np.array([1, 1, 2, 0, 0, 0, 0])
+    assert game.score == [2, 1]
+    game.room_owner = np.array([1, 2, 2, 2, 0, 0, 0])
+    assert game.score == [1, 3]
+
+
 def test_game_repr():
     game = Game()
     assert game.__repr__()

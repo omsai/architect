@@ -114,7 +114,7 @@ class Game():           # pylint: disable=too-many-instance-attributes
         return f"""
 == Architect Game ==
 Turn: {self.turn}
-Score: {'-'.join([str(Counter(self.room_owner)[i]) for i in range(1, 3)])}
+Score: {'-'.join([str(score) for score in self.score])}
 Room areas and player owners:
 {np.vstack((self.rooms, self.room_owner))}
 Deck [{self.deck.size:#2d}]: {self.deck}
@@ -159,11 +159,15 @@ Player 2 [{self.players[1].hand.size}]: {self.players[1].hand}
         return int(np.ceil(self.rooms.size / 2))
 
     @property
+    def score(self):
+        """Summarize score of both players."""
+        counts = Counter(self.room_owner)
+        return [counts[player] for player in range(1, 3)]
+
+    @property
     def is_over(self):
         """Check whether the game is over by rooms built."""
-        counts = Counter(self.room_owner)
-        return (counts[1] >= self.rooms_majority or
-                counts[2] >= self.rooms_majority)
+        return np.any(np.array(self.score) >= self.rooms_majority)
 
     @property
     def rooms_remaining(self):
