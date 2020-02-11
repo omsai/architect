@@ -83,12 +83,17 @@ def discard_from_beginning(hand, num):
     return hand[num:]
 
 
-class Game():
+class Game():           # pylint: disable=too-many-instance-attributes
     """Simulate a single game of Architect."""
     def __init__(self, seed=123, n_rooms=7):
         self.deck = create_deck(seed=seed)
         self.deck_orig = self.deck.copy()
-        self.rooms = Rooms(self.deck, n_rooms=n_rooms)
+        self.rooms = np.array([12, 20, 21, 25, 49, 50, 70],
+                              dtype=DTYPE)
+        assert self.rooms.size == n_rooms
+        assert is_achievable_areas(np.unique(self.rooms),
+                                   products(self.deck))
+        self.room_owner = np.zeros_like(self.rooms)
         self.players = [
             Player(discard_from_beginning),
             Player(discard_from_beginning),
@@ -122,6 +127,26 @@ class Game():
             self.player.draw(card)
             self.deck = self.deck[1:]
 
+    def build_room(self, room):
+        """Build a room for the current player."""
+        if self.room_owner[room]:
+            raise ValueError('This room was already built!')
+        if self.is_over:
+            raise ValueError('Game is already over!')
+        self.room_owner[room] = self.current_player + 1
+
+    @property
+    def rooms_majority(self):
+        """Number of rooms required to win."""
+        return int(np.ceil(self.rooms.size / 2))
+
+    @property
+    def is_over(self):
+        """Check whether the game is over by rooms built."""
+        counts = Counter(self.room_owner)
+        return (counts[1] >= self.rooms_majority or
+                counts[2] >= self.rooms_majority)
+
 
 def pairs(cards, unique=True):
     """Choose all combinations of 2 cards."""
@@ -152,29 +177,3 @@ def prob_achievable_areas(areas, cards):
     counts = Counter(products_)
     counts_areas = np.array([counts[area] for area in areas])
     return counts_areas / products_.size
-
-
-class Rooms():
-    """Areas should not be achievable from a single card alone; no 1-10."""
-    def __init__(self, cards, n_rooms=7):
-        areas = np.array([12, 20, 21, 25, 49, 50, 70])
-        assert areas.size == n_rooms
-        assert is_achievable_areas(np.unique(areas), products(cards))
-        self.areas = areas
-        self.owner = np.zeros(n_rooms)
-
-    def build(self, player, room):
-        """Build a room for a player."""
-        if player != 1 or player != 2:
-            raise ValueError('Player choice must be 1 or 2!')
-        if self.owner[room] != 0:
-            raise ValueError('This room was already built!')
-        if self.is_complete():
-            raise ValueError('Game was already won!')
-        self.owner[room] = player
-
-    def is_complete(self):
-        """Check whether more rooms can be built."""
-        majority = np.ceil(self.areas.size / 2)
-        counts = Counter(self.owner)
-        return counts[1] >= majority or counts[2] >= majority

@@ -4,14 +4,9 @@ import numpy as np
 import pytest
 
 from architect import (
-    DTYPE, Game, Player, Rooms, create_deck, discard_from_beginning,
-    is_achievable_areas, pairs, prob_achievable_areas, products)
+    DTYPE, Game, Player, discard_from_beginning, is_achievable_areas, pairs,
+    prob_achievable_areas, products)
 # pylint: disable=missing-function-docstring
-
-
-def test_rooms_initializes():
-    plan = Rooms(create_deck())
-    assert plan
 
 
 def test_player_initializes():
@@ -59,6 +54,25 @@ def test_game_draw_fetches_multiple_cards():
     assert not game.player.hand.size
     game.draw(3)
     assert game.player.hand.size == 3
+
+
+def test_game_build_owned_room_raises_error():
+    game = Game()
+    assert np.all(game.room_owner == 0)
+    game.build_room(0)
+    game.build_room(3)
+    game.build_room(5)
+    with pytest.raises(ValueError, match='room'):
+        game.build_room(0)
+
+
+def test_game_build_room_after_game_over_raises_error():
+    game = Game()
+    assert np.all(game.room_owner == 0)
+    for room in range(game.rooms_majority):
+        game.build_room(room)
+    with pytest.raises(ValueError, match='over'):
+        game.build_room(room + 1)
 
 
 def test_pairs():
