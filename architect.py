@@ -79,6 +79,7 @@ class Player():                 # pylint: disable=too-few-public-methods
         if must_discard:
             self.hand, discarded = self.discard(self.hand, num_discards)
             return discarded
+        return None
 
 
 def discard_from_beginning(hand, num):
