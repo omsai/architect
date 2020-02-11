@@ -123,26 +123,35 @@ class Game():
             self.deck = self.deck[1:]
 
 
-def is_achievable_areas(areas, products_unique):
+def pairs(cards, unique=True):
+    """Choose all combinations of 2 cards."""
+    cards = np.array(list(it.combinations(cards, 2)), dtype=DTYPE)
+    if unique:
+        cards = np.unique(cards, axis=0)
+    return cards
+
+
+def products(cards, unique=True):
+    """Row-wise products of all pairs."""
+    prod = np.product(pairs(cards, unique=unique), axis=1)
+    if unique:
+        prod = np.unique(prod)
+    return prod
+
+
+def is_achievable_areas(areas, products_, assume_unique=True):
     """Verify all areas are contained within possible products."""
-    not_achievable = np.setdiff1d(areas, products_unique, assume_unique=True)
+    not_achievable = np.setdiff1d(areas, products_,
+                                  assume_unique=assume_unique)
     return not_achievable.size == 0
-
-
-def prod_unique(arr, choose=2):
-    """Choose 2 cards, take their product, and return unique list."""
-    pairs = it.combinations(arr, choose)
-    products = np.array([a * b for a, b in pairs])
-    return np.unique(products)
 
 
 def prob_achievable_areas(areas, cards):
     """Ignore discarding cards for now."""
-    pairs = it.combinations(cards, 2)
-    products = np.array([a * b for a, b in pairs])
-    counts = Counter(products)
+    products_ = products(cards, unique=False)
+    counts = Counter(products_)
     counts_areas = np.array([counts[area] for area in areas])
-    return counts_areas / products.size
+    return counts_areas / products_.size
 
 
 class Rooms():
@@ -150,7 +159,7 @@ class Rooms():
     def __init__(self, cards, n_rooms=7):
         areas = np.array([12, 20, 21, 25, 49, 50, 70])
         assert areas.size == n_rooms
-        assert is_achievable_areas(np.unique(areas), prod_unique(cards))
+        assert is_achievable_areas(np.unique(areas), products(cards))
         self.areas = areas
         self.owner = np.zeros(n_rooms)
 

@@ -5,7 +5,7 @@ import pytest
 
 from architect import (
     DTYPE, Game, Player, Rooms, create_deck, discard_from_beginning,
-    is_achievable_areas, prob_achievable_areas, prod_unique)
+    is_achievable_areas, pairs, prob_achievable_areas, products)
 # pylint: disable=missing-function-docstring
 
 
@@ -61,17 +61,34 @@ def test_game_draw_fetches_multiple_cards():
     assert game.player.hand.size == 3
 
 
+def test_pairs():
+    cards = np.array([2, 2, 3, 3])
+    expected = np.array(
+        [[2, 2],
+         [2, 3],
+         [3, 3]])
+    result = pairs(cards)
+    assert np.all(expected == result)
+
+
+def test_products():
+    cards = np.array([2, 2, 3, 3])
+    expected = np.array([4, 6, 9])
+    result = products(cards)
+    assert np.all(expected == result)
+
+
 def test_is_achievable_areas():
     areas = np.array([4, 6, 9])
     cards = np.array([2, 2, 3, 3])
-    assert is_achievable_areas(areas, prod_unique(cards))
+    assert is_achievable_areas(areas, products(cards))
     areas = np.array([4, 6, 9])
     cards = np.array([2, 3, 3])
-    assert not is_achievable_areas(areas, prod_unique(cards))
+    assert not is_achievable_areas(areas, products(cards))
     cards = np.array([2, 3])
-    assert not is_achievable_areas(areas, prod_unique(cards))
+    assert not is_achievable_areas(areas, products(cards))
     areas = np.array([6])
-    assert is_achievable_areas(areas, prod_unique(cards))
+    assert is_achievable_areas(areas, products(cards))
 
 
 def test_prob_achievable_areas():
