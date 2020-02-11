@@ -116,11 +116,13 @@ class Game():           # pylint: disable=too-many-instance-attributes
     def __str__(self):
         return f"""
 == Architect Game ==
+State: {'complete' if self.is_over else 'running'}
 Turn: {self.turn}
 Score: {'-'.join([str(score) for score in self.score])}
 Room areas and player owners:
 {np.vstack((self.rooms, self.room_owner))}
 Deck [{self.deck.size:#2d}]: {self.deck}
+Discards [{self.discards.size:#2d}]: {self.discards}
 Player 1 [{self.players[0].hand.size}]: {self.players[0].hand}
 Player 2 [{self.players[1].hand.size}]: {self.players[1].hand}
 """.strip()
