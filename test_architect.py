@@ -75,6 +75,51 @@ def test_game_build_room_after_game_over_raises_error():
         game.build_room(room + 1)
 
 
+def test_game_run_warns_when_out_of_turns():
+    game = Game()
+    game.turn = Game.MAX_TURNS
+    with pytest.warns(RuntimeWarning, match='turns'):
+        game.run()
+
+
+@pytest.mark.skip(reason='Runs out of cards; need to implement discard pile!')
+def test_game_run_completes_within_turn_limit():
+    game = Game()
+    game.run()
+    assert game.turn < Game.MAX_TURNS
+
+
+def test_game_execute_turn_alternates_players():
+    game = Game()
+    previous_player = game.current_player
+    game.execute_turn()
+    assert game.current_player != previous_player
+
+
+def test_game_execute_turn_builds_room_when_possible():
+    game = Game()
+    game.rooms = np.array([12, 20, 21, 25, 49, 50, 70])
+    game.room_owner = np.array([1, 2, 2, 0, 1, 1, 2])
+    game.players[0].hand = np.array([1, 1])
+    game.players[1].hand = np.array([5, 5])
+    game.execute_turn()
+    expected = np.array([1, 2, 2, 0, 1, 1, 2])
+    assert np.all(expected == game.room_owner)
+    game.execute_turn()
+    expected = np.array([1, 2, 2, 2, 1, 1, 2])
+    assert np.all(expected == game.room_owner)
+
+
+def test_game_repr():
+    game = Game()
+    assert game.__repr__()
+
+
+def test_game_str():
+    game = Game()
+    assert game.__str__()
+
+
 def test_pairs():
     cards = np.array([2, 2, 3, 3])
     expected = np.array(

@@ -32,8 +32,10 @@ unlocked in the game, the other player draws an extra card.
 
 """
 
-import itertools as it
 from collections import Counter
+import itertools as it
+from pprint import pformat
+from warnings import warn
 
 import numpy as np
 
@@ -85,6 +87,8 @@ def discard_from_beginning(hand, num):
 
 class Game():           # pylint: disable=too-many-instance-attributes
     """Simulate a single game of Architect."""
+    MAX_TURNS = 100
+
     def __init__(self, seed=123, n_rooms=7):
         self.deck = create_deck(seed=seed)
         self.deck_orig = self.deck.copy()
@@ -101,8 +105,22 @@ class Game():           # pylint: disable=too-many-instance-attributes
         assert len(self.players) == 2
         self.current_player = 0
         self.turn = 0
-        self._builds_possible = None
         self.deal()
+
+    def __repr__(self):
+        return 'Architect(%s)' % (pformat(self.__dict__))
+
+    def __str__(self):
+        return f"""
+== Architect Game ==
+Turn: {self.turn}
+Score: {'-'.join([str(Counter(self.room_owner)[i]) for i in range(1, 3)])}
+Room areas and player owners:
+{np.vstack((self.rooms, self.room_owner))}
+Deck [{self.deck.size:#2d}]: {self.deck}
+Player 1 [{self.players[0].hand.size}]: {self.players[0].hand}
+Player 2 [{self.players[1].hand.size}]: {self.players[1].hand}
+""".strip()
 
     @property
     def player(self):
@@ -146,6 +164,39 @@ class Game():           # pylint: disable=too-many-instance-attributes
         counts = Counter(self.room_owner)
         return (counts[1] >= self.rooms_majority or
                 counts[2] >= self.rooms_majority)
+
+    @property
+    def rooms_remaining(self):
+        """Areas of unclaimed rooms."""
+        return self.rooms[self.room_owner == 0]
+
+    def run(self):
+        """Run until game completes or the maximum allowed turns."""
+        while (self.turn < Game.MAX_TURNS and
+               not self.is_over):
+            self.execute_turn()
+        if self.turn == Game.MAX_TURNS:
+            warn('Ran out of turns before completing game!', RuntimeWarning)
+
+    @property
+    def rooms_possible(self):
+        """Indices of rooms that can be built by the current player."""
+        return np.intersect1d(products(self.player.hand),
+                              self.rooms_remaining,
+                              return_indices=True)[2]
+
+    def execute_turn(self):
+        """Run a single turn."""
+        rooms_possible = self.rooms_possible
+        if rooms_possible.size:
+            # For now, naively choose the first available room.
+            area = self.rooms_remaining[self.rooms_possible[0]]
+            room = np.where(self.rooms == area)[0][0]
+            self.build_room(room)
+        else:
+            self.draw()
+        self.current_player = (self.current_player + 1) % 2
+        self.turn += 1
 
 
 def pairs(cards, unique=True):
