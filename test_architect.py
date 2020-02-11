@@ -31,8 +31,14 @@ def test_player_draw_discards_from_hand():
 
 def test_discard_from_beginning():
     hand = np.arange(1, 11)
-    assert np.all(discard_from_beginning(hand, 1) == np.arange(2, 11))
-    assert np.all(discard_from_beginning(hand, 3) == np.arange(4, 11))
+    expected = np.arange(2, 11), np.arange(1, 2)
+    result = discard_from_beginning(hand, 1)
+    for i in range(2):
+        assert np.all(expected[i] == result[i])
+    expected = np.arange(4, 11), np.arange(1, 4)
+    result = discard_from_beginning(hand, 3)
+    for i in range(2):
+        assert np.all(expected[i] == result[i])
 
 
 def test_game_initializes():
@@ -40,11 +46,13 @@ def test_game_initializes():
     assert game
 
 
-def test_game_draw_from_empty_deck_raises_error():
+def test_game_draw_from_empty_deck_uses_discards():
     game = Game()
     game.deck = np.array([])
-    with pytest.raises(BufferError, match='deck'):
-        game.draw()
+    game.discards = np.array([1, 5])
+    game.draw()
+    assert not game.discards.size
+    assert game.deck.size
 
 
 def test_game_draw_fetches_multiple_cards():
@@ -82,7 +90,6 @@ def test_game_run_warns_when_out_of_turns():
         game.run()
 
 
-@pytest.mark.skip(reason='Runs out of cards; need to implement discard pile!')
 def test_game_run_completes_within_turn_limit():
     game = Game()
     game.run()

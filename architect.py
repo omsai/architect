@@ -65,7 +65,7 @@ class Player():                 # pylint: disable=too-few-public-methods
         self.discard = discard_hook
 
     def draw(self, cards):
-        """Draw card(s) from the deck."""
+        """Draw card(s) from the deck and discard if necessary."""
         if self.hand.size > Player.MAX_HAND:
             raise BufferError(('Player already has more cards than '
                                'max hand size!  Cannot draw!'))
@@ -77,12 +77,13 @@ class Player():                 # pylint: disable=too-few-public-methods
             num_discards = size_overfull_maybe - Player.MAX_HAND
         self.hand = np.append(self.hand, cards)
         if must_discard:
-            self.hand = self.discard(self.hand, num_discards)
+            self.hand, discarded = self.discard(self.hand, num_discards)
+            return discarded
 
 
 def discard_from_beginning(hand, num):
-    """Discard the first card in the hand."""
-    return hand[num:]
+    """Discard the first card in the hand.  Return hand and discards."""
+    return hand[num:], hand[:num]
 
 
 class Game():           # pylint: disable=too-many-instance-attributes
@@ -92,6 +93,7 @@ class Game():           # pylint: disable=too-many-instance-attributes
     def __init__(self, seed=123, n_rooms=7):
         self.deck = create_deck(seed=seed)
         self.deck_orig = self.deck.copy()
+        self.discards = np.array([], dtype=DTYPE)
         self.rooms = np.array([12, 20, 21, 25, 49, 50, 70],
                               dtype=DTYPE)
         assert self.rooms.size == n_rooms
@@ -140,10 +142,12 @@ Player 2 [{self.players[1].hand.size}]: {self.players[1].hand}
         while num:
             num -= 1
             if self.deck.size == 0:
-                raise BufferError('Empty deck!  Cannot draw cards!')
+                self.deck, self.discards = self.discards, self.deck
             card = self.deck[0]
-            self.player.draw(card)
+            discarded = self.player.draw(card)
             self.deck = self.deck[1:]
+            if discarded:
+                self.discards = np.append(self.discards, discarded)
 
     def build_room(self, room):
         """Build a room for the current player."""
@@ -227,7 +231,7 @@ def is_achievable_areas(areas, products_, assume_unique=True):
 
 
 def prob_achievable_areas(areas, cards):
-    """Ignore discarding cards for now."""
+    """Probability calculation ignores discarding cards for now."""
     products_ = products(cards, unique=False)
     counts = Counter(products_)
     counts_areas = np.array([counts[area] for area in areas])
