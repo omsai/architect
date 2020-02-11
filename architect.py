@@ -95,7 +95,7 @@ class Game():           # pylint: disable=too-many-instance-attributes
         self.deck = create_deck(seed=seed)
         self.deck_orig = self.deck.copy()
         self.discards = np.array([], dtype=DTYPE)
-        self.rooms = np.array([12, 20, 21, 25, 49, 50, 70],
+        self.rooms = np.array([16, 18, 21, 30, 35, 40, 63],
                               dtype=DTYPE)
         assert self.rooms.size == n_rooms
         assert is_achievable_areas(np.unique(self.rooms),
